@@ -27,13 +27,21 @@ export const TOKENS = [
 ];
 
 export class GithubApiService extends GithubRepository {
-  async requestUserAll(
-    username: string,
-  ): Promise<GitHubUserAll | ServiceError> {
-    return await this.executeQuery<GitHubUserAll>(queryUserAll, {
-      username,
-    });
-  }
+  
+async requestUserAll(
+  username: string,
+): Promise<GitHubUserAll | ServiceError> {
+  const currentDate = new Date();
+
+  return await this.executeQuery<GitHubUserAll>(queryUserAll, {
+    username,
+    from2025: "2025-09-26T00:00:00Z",
+    to2025: "2025-12-31T23:59:59Z",
+    from2026: "2026-01-01T00:00:00Z",
+    to2026: currentDate.toISOString(),
+  });
+}
+
   async requestUserRepository(
     username: string,
   ): Promise<GitHubUserRepository | ServiceError> {
