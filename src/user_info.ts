@@ -28,20 +28,14 @@ export type GitHubUserPullRequest = {
 
 export type GitHubUserActivity = {
   createdAt: string;
-
   contributionsCollection: {
     totalCommitContributions: number;
     restrictedContributionsCount: number;
     totalPullRequestReviewContributions: number;
   };
-
-  contributions2025: YearlyContributions;
-  contributions2026: YearlyContributions;
-
   organizations: {
     totalCount: number;
   };
-
   followers: {
     totalCount: number;
   };
@@ -52,6 +46,10 @@ export type GitHubUserAll =
   & GitHubUserIssue
   & GitHubUserPullRequest
   & GitHubUserRepository;
+export type GitHubUserAllBase = Omit<
+  GitHubUserAll,
+  "contributionsCollection"
+>;
 
 export class UserInfo {
   public readonly totalCommits: number;
@@ -79,11 +77,10 @@ export class UserInfo {
     userPullRequest: GitHubUserPullRequest,
     userRepository: GitHubUserRepository,
   ) {
-    const totalCommits =
-     userActivity.contributions2025.totalCommitContributions +
-     userActivity.contributions2025.restrictedContributionsCount +
-     userActivity.contributions2026.totalCommitContributions +
-     userActivity.contributions2026.restrictedContributionsCount;
+
+const totalCommits =
+  userActivity.contributionsCollection.totalCommitContributions;
+    
     const totalStargazers = userRepository.repositories.nodes.reduce(
       (prev: number, node: Repository) => {
         return prev + node.stargazerCount;
@@ -133,8 +130,9 @@ export class UserInfo {
     this.totalOrganizations = userActivity.organizations.totalCount;
     this.totalPullRequests = userPullRequest.pullRequests.totalCount;
     this.totalReviews =
-  userActivity.contributions2025.totalPullRequestReviewContributions +
-  userActivity.contributions2026.totalPullRequestReviewContributions;
+  userActivity.contributionsCollection.totalPullRequestReviewContributions;
+
+    
     this.totalStargazers = totalStargazers;
     this.totalRepositories = userRepository.repositories.totalCount;
     this.languageCount = languages.size;
@@ -148,8 +146,3 @@ export class UserInfo {
 
 
 
-export type YearlyContributions = {
-  totalCommitContributions: number;
-  restrictedContributionsCount: number;
-  totalPullRequestReviewContributions: number;
-};
