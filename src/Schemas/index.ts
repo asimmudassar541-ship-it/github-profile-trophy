@@ -115,6 +115,7 @@ export const queryUserContributions = `
     user(login: $username) {
       contributionsCollection(from: $from, to: $to) {
         totalCommitContributions
+        restrictedContributionsCount
         totalPullRequestReviewContributions
       }
     }
