@@ -1,4 +1,3 @@
-
 import { GithubRepository } from "../Repository/GithubRepository.ts";
 import {
   GitHubUserActivity,
@@ -185,7 +184,7 @@ export class GithubApiService extends GithubRepository {
         CONSTANTS.DEFAULT_GITHUB_RETRY_DELAY,
       );
 
-      return await retry.fetch<Promise<T>>(async ({ attempt }) => {
+      return await retry.fetch<T>(async ({ attempt }) => {
         return await requestGithubData(
           query,
           variables,
