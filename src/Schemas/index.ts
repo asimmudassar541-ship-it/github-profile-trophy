@@ -61,39 +61,9 @@ export const queryUserRepository = `
 
 
 export const queryUserAll = `
-  query userInfo(
-    $username: String!
-    $from2025: DateTime!
-    $to2025: DateTime!
-    $from2026: DateTime!
-    $to2026: DateTime!
-  ) {
+  query userInfo($username: String!) {
     user(login: $username) {
       createdAt
-
-      contributionsCollection {
-        totalCommitContributions
-        restrictedContributionsCount
-        totalPullRequestReviewContributions
-      }
-
-      contributions2025: contributionsCollection(
-        from: $from2025
-        to: $to2025
-      ) {
-        totalCommitContributions
-        restrictedContributionsCount
-        totalPullRequestReviewContributions
-      }
-
-      contributions2026: contributionsCollection(
-        from: $from2026
-        to: $to2026
-      ) {
-        totalCommitContributions
-        restrictedContributionsCount
-        totalPullRequestReviewContributions
-      }
 
       organizations(first: 1) {
         totalCount
@@ -135,3 +105,18 @@ export const queryUserAll = `
   }
 `;
 
+
+export const queryUserContributions = `
+  query userContributions(
+    $username: String!
+    $from: DateTime!
+    $to: DateTime!
+  ) {
+    user(login: $username) {
+      contributionsCollection(from: $from, to: $to) {
+        totalCommitContributions
+        totalPullRequestReviewContributions
+      }
+    }
+  }
+`;
