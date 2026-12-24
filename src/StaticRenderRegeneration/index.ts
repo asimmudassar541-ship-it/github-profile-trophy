@@ -20,7 +20,10 @@ export async function staticRenderRegeneration(
   if (cacheManager.isCacheValid) {
     const cache = readCache(cacheManager.cacheFilePath);
     if (cache !== null) {
-      return new Response(cache, {
+      const cacheBody = new Uint8Array(cache.byteLength);
+      cacheBody.set(cache);
+
+      return new Response(cacheBody.buffer, {
         headers: options.headers ?? new Headers({}),
       });
     }

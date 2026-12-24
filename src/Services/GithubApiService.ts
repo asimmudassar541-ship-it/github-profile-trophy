@@ -31,19 +31,22 @@ export const TOKENS = [
 ];
 
 type ContributionResult = {
-  contributionsCollection: {
+    contributionsCollection: {
     totalCommitContributions: number;
     restrictedContributionsCount: number;
     totalPullRequestReviewContributions: number;
+    hasAnyRestrictedContributions: boolean;
+    earliestRestrictedContributionDate: string | null;
+    latestRestrictedContributionDate: string | null;
+    contributionCalendar: {
+    totalContributions: number;
+    };
   };
 };
-
 export class GithubApiService extends GithubRepository {
-
   async requestUserAll(
     username: string,
   ): Promise<GitHubUserAll | ServiceError> {
-
     // Fetch profile, repositories, issues and other basic information
     const userData = await this.executeQuery<GitHubUserAllBase>(
       queryUserAll,
@@ -67,25 +70,58 @@ export class GithubApiService extends GithubRepository {
     let periodStart = startDate.getTime();
 
     while (periodStart <= currentDate.getTime()) {
-
       const periodEnd = Math.min(
         periodStart + MAX_RANGE_MS,
         currentDate.getTime(),
       );
 
-      const contributionData =
-        await this.executeQuery<ContributionResult>(
-          queryUserContributions,
-          {
-            username,
-            from: new Date(periodStart).toISOString(),
-            to: new Date(periodEnd).toISOString(),
-          },
-        );
+      const contributionData = await this.executeQuery<ContributionResult>(
+
+       
+
+
+
+        queryUserContributions,
+        {
+          username,
+          from: new Date(periodStart).toISOString(),
+          to: new Date(periodEnd).toISOString(),
+        },
+      );
 
       if (contributionData instanceof ServiceError) {
         return contributionData;
       }
+
+
+
+
+
+        console.log("Contribution period:", {
+  from: new Date(periodStart).toISOString(),
+  to: new Date(periodEnd).toISOString(),
+
+  commits:
+    contributionData.contributionsCollection.totalCommitContributions,
+
+  restricted:
+    contributionData.contributionsCollection.restrictedContributionsCount,
+
+  hasRestricted:
+    contributionData.contributionsCollection.hasAnyRestrictedContributions,
+
+  earliestRestricted:
+    contributionData.contributionsCollection.earliestRestrictedContributionDate,
+
+  latestRestricted:
+    contributionData.contributionsCollection.latestRestrictedContributionDate,
+
+  calendarTotal:
+    contributionData.contributionsCollection.contributionCalendar
+      .totalContributions,
+});
+
+
 
       totalCommits +=
         contributionData.contributionsCollection.totalCommitContributions;
@@ -93,12 +129,25 @@ export class GithubApiService extends GithubRepository {
       totalRestrictedContributions +=
         contributionData.contributionsCollection.restrictedContributionsCount;
 
-      totalReviews +=
-        contributionData.contributionsCollection.totalPullRequestReviewContributions;
+      totalReviews += contributionData.contributionsCollection
+        .totalPullRequestReviewContributions;
 
       // Move to the next period without overlapping dates
       periodStart = periodEnd + 1;
     }
+
+
+
+
+       console.log("FINAL CONTRIBUTION TOTAL:", {
+  startDate: "2025-09-26",
+  endDate: currentDate.toISOString(),
+  totalCommits,
+  totalRestrictedContributions,
+});
+
+
+
 
     // Combine basic user data with calculated contributions
     const combinedData: GitHubUserAll = {
@@ -152,7 +201,6 @@ export class GithubApiService extends GithubRepository {
   async requestUserInfo(
     username: string,
   ): Promise<UserInfo | ServiceError> {
-
     try {
       const result = await this.requestUserAll(username);
 
@@ -161,7 +209,6 @@ export class GithubApiService extends GithubRepository {
       }
 
       return UserInfo.fromCombined(result);
-
     } catch {
       Logger.error(
         `Error fetching user info for username: ${username}`,
@@ -191,9 +238,7 @@ export class GithubApiService extends GithubRepository {
           TOKENS[attempt],
         );
       });
-
     } catch (error) {
-
       if (
         error instanceof Error &&
         error.cause instanceof ServiceError

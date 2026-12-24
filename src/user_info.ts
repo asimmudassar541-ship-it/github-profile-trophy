@@ -77,10 +77,9 @@ export class UserInfo {
     userPullRequest: GitHubUserPullRequest,
     userRepository: GitHubUserRepository,
   ) {
+    const totalCommits =
+      userActivity.contributionsCollection.totalCommitContributions;
 
-const totalCommits =
-  userActivity.contributionsCollection.totalCommitContributions;
-    
     const totalStargazers = userRepository.repositories.nodes.reduce(
       (prev: number, node: Repository) => {
         return prev + node.stargazerCount;
@@ -126,13 +125,12 @@ const totalCommits =
     this.totalCommits = totalCommits;
     this.totalFollowers = userActivity.followers.totalCount;
     this.totalIssues = userIssue.openIssues.totalCount +
-       userIssue.closedIssues.totalCount;
+      userIssue.closedIssues.totalCount;
     this.totalOrganizations = userActivity.organizations.totalCount;
     this.totalPullRequests = userPullRequest.pullRequests.totalCount;
     this.totalReviews =
-  userActivity.contributionsCollection.totalPullRequestReviewContributions;
+      userActivity.contributionsCollection.totalPullRequestReviewContributions;
 
-    
     this.totalStargazers = totalStargazers;
     this.totalRepositories = userRepository.repositories.totalCount;
     this.languageCount = languages.size;
@@ -143,6 +141,3 @@ const totalCommits =
     this.ogAccount = ogAccount;
   }
 }
-
-
-

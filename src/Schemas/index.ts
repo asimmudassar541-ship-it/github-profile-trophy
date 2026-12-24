@@ -59,7 +59,6 @@ export const queryUserRepository = `
   }
 `;
 
-
 export const queryUserAll = `
   query userInfo($username: String!) {
     user(login: $username) {
@@ -105,18 +104,27 @@ export const queryUserAll = `
   }
 `;
 
-
 export const queryUserContributions = `
   query userContributions(
     $username: String!
     $from: DateTime!
     $to: DateTime!
   ) {
+    viewer {
+      login
+    }
+
     user(login: $username) {
       contributionsCollection(from: $from, to: $to) {
         totalCommitContributions
         restrictedContributionsCount
         totalPullRequestReviewContributions
+        hasAnyRestrictedContributions
+        earliestRestrictedContributionDate
+        latestRestrictedContributionDate
+        contributionCalendar {
+          totalContributions
+        }
       }
     }
   }

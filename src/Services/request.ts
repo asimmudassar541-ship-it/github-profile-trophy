@@ -16,8 +16,11 @@ export async function requestGithubData<T = unknown>(
     headers: {
       Authorization: `bearer ${token}`,
     },
-  }) as QueryDefaultResponse<{ user: T }>;
-  const responseData = response.data;
+  }) as {
+    data: QueryDefaultResponse<{ user: T }>;
+  };
+
+  const responseData: QueryDefaultResponse<{ user: T }> = response.data ?? {};
 
   if (responseData?.errors?.length) {
     console.error(
