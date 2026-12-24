@@ -59,34 +59,70 @@ export const queryUserRepository = `
   }
 `;
 
+
 export const queryUserAll = `
-  query userInfo($username: String!) {
+  query userInfo(
+    $username: String!
+    $from2025: DateTime!
+    $to2025: DateTime!
+    $from2026: DateTime!
+    $to2026: DateTime!
+  ) {
     user(login: $username) {
       createdAt
+
       contributionsCollection {
         totalCommitContributions
         restrictedContributionsCount
         totalPullRequestReviewContributions
       }
+
+      contributions2025: contributionsCollection(
+        from: $from2025
+        to: $to2025
+      ) {
+        totalCommitContributions
+        restrictedContributionsCount
+        totalPullRequestReviewContributions
+      }
+
+      contributions2026: contributionsCollection(
+        from: $from2026
+        to: $to2026
+      ) {
+        totalCommitContributions
+        restrictedContributionsCount
+        totalPullRequestReviewContributions
+      }
+
       organizations(first: 1) {
         totalCount
       }
+
       followers(first: 1) {
         totalCount
       }
+
       openIssues: issues(states: OPEN) {
         totalCount
       }
+
       closedIssues: issues(states: CLOSED) {
         totalCount
       }
+
       pullRequests(first: 1) {
         totalCount
       }
-      repositories(first: 50, ownerAffiliations: OWNER, orderBy: {direction: DESC, field: STARGAZERS}) {
+
+      repositories(
+        first: 50
+        ownerAffiliations: OWNER
+        orderBy: { direction: DESC, field: STARGAZERS }
+      ) {
         totalCount
         nodes {
-          languages(first: 2, orderBy: {direction:DESC, field: SIZE}) {
+          languages(first: 2, orderBy: { direction: DESC, field: SIZE }) {
             nodes {
               name
             }
@@ -98,3 +134,4 @@ export const queryUserAll = `
     }
   }
 `;
+
