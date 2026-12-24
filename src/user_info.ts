@@ -28,14 +28,20 @@ export type GitHubUserPullRequest = {
 
 export type GitHubUserActivity = {
   createdAt: string;
+
   contributionsCollection: {
     totalCommitContributions: number;
     restrictedContributionsCount: number;
     totalPullRequestReviewContributions: number;
   };
+
+  contributions2025: YearlyContributions;
+  contributions2026: YearlyContributions;
+
   organizations: {
     totalCount: number;
   };
+
   followers: {
     totalCount: number;
   };
@@ -46,6 +52,7 @@ export type GitHubUserAll =
   & GitHubUserIssue
   & GitHubUserPullRequest
   & GitHubUserRepository;
+
 export class UserInfo {
   public readonly totalCommits: number;
   public readonly totalFollowers: number;
@@ -73,8 +80,10 @@ export class UserInfo {
     userRepository: GitHubUserRepository,
   ) {
     const totalCommits =
-      userActivity.contributionsCollection.restrictedContributionsCount +
-      userActivity.contributionsCollection.totalCommitContributions;
+     userActivity.contributions2025.totalCommitContributions +
+     userActivity.contributions2025.restrictedContributionsCount +
+     userActivity.contributions2026.totalCommitContributions +
+     userActivity.contributions2026.restrictedContributionsCount;
     const totalStargazers = userRepository.repositories.nodes.reduce(
       (prev: number, node: Repository) => {
         return prev + node.stargazerCount;
@@ -120,11 +129,12 @@ export class UserInfo {
     this.totalCommits = totalCommits;
     this.totalFollowers = userActivity.followers.totalCount;
     this.totalIssues = userIssue.openIssues.totalCount +
-      userIssue.closedIssues.totalCount;
+       userIssue.closedIssues.totalCount;
     this.totalOrganizations = userActivity.organizations.totalCount;
     this.totalPullRequests = userPullRequest.pullRequests.totalCount;
     this.totalReviews =
-      userActivity.contributionsCollection.totalPullRequestReviewContributions;
+  userActivity.contributions2025.totalPullRequestReviewContributions +
+  userActivity.contributions2026.totalPullRequestReviewContributions;
     this.totalStargazers = totalStargazers;
     this.totalRepositories = userRepository.repositories.totalCount;
     this.languageCount = languages.size;
@@ -135,3 +145,11 @@ export class UserInfo {
     this.ogAccount = ogAccount;
   }
 }
+
+
+
+export type YearlyContributions = {
+  totalCommitContributions: number;
+  restrictedContributionsCount: number;
+  totalPullRequestReviewContributions: number;
+};
