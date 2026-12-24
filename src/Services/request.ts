@@ -69,7 +69,7 @@ function handleError(
 
   if (Array.isArray(arrayErrors) && arrayErrors.length > 0) {
     isRateLimitExceeded = arrayErrors.some((error) =>
-      error.type.includes(EServiceKindError.RATE_LIMIT)
+  error.type?.includes(EServiceKindError.RATE_LIMIT)
     );
   }
 
