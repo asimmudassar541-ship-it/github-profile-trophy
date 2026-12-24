@@ -124,7 +124,7 @@ async function app(req: Request): Promise<Response> {
     r.split(",")
   ).map((r) => r.trim());
 
-  const userKeyCache = ["v1", username].join("-");
+  const userKeyCache = ["v2", username].join("-");
   const userInfoCached = await cacheProvider.get(userKeyCache) || "{}";
   let userInfo = JSON.parse(userInfoCached);
   const hasCache = !!Object.keys(userInfo).length;
