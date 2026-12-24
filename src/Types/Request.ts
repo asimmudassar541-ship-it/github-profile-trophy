@@ -1,6 +1,6 @@
 export type GithubError = {
   message: string;
-  type: string;
+  type?: string;
 };
 
 export type GithubErrorResponse = {
@@ -13,10 +13,8 @@ export type GithubExceedError = {
 };
 
 export type QueryDefaultResponse<T = unknown> = {
-  data: {
-    data: T;
-    errors?: GithubError[];
-    message?: string;
-    documentation_url?: string;
-  };
+  data?: T;
+  errors?: GithubError[];
+  message?: string;
+  documentation_url?: string;
 };
